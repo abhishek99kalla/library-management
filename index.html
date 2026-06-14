@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+  <meta name="description"
+    content="A simple, lightweight, and clean Library Management System to manage books and issue transactions.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Preconnect to Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    .online-narrator-embed {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .online-narrator-card .online-narrator-embed {
+      width: 100%;
+      justify-content: stretch;
+      align-items: flex-start;
+    }
+    .online-narrator-card .chapter-item {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .online-narrator-card .chapter-item:hover {
+      background: #1e293b;
+    }
+    .online-narrator-card .serif {
+      font-family: 'Playfair Display', serif;
+    }
+    .online-narrator-card [contenteditable]:focus {
+      outline: 2px solid #3b82f6;
+      border-radius: 4px;
+      padding: 2px;
+    }
+    .online-narrator-card .narrator-aside button {
+      transition: background-color .2s ease;
+    }
+
+    /* Full-screen overlay for Online Narrator */
+    #narrator-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.95);
+      color: #e6eef6;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      box-sizing: border-box;
+      overflow: auto;
+    }
+    #narrator-overlay.open { display: flex; }
+    #narrator-overlay .narrator-panel {
+      width: 100%;
+      max-width: 1100px;
+      height: 90vh;
+      background: #ffffff;
+      color: #0b1220;
+      display: flex;
+      gap: 1rem;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #narrator-overlay .narrator-aside {
+      width: 280px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+    }
+    #narrator-overlay .narrator-main {
+      flex: 1;
+      background: #ffffff;
+      padding: 1.5rem;
+      overflow: auto;
+    }
+    #narrator-overlay .narrator-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      color: #e6eef6;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      #narrator-overlay .narrator-panel { flex-direction: column; height: auto; max-width: 95%; }
+      #narrator-overlay .narrator-aside { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= LOG IN SECTION ================= -->
+  <main id="login-section" class="login-container">
+    <!-- Background Slideshow -->
+    <div class="login-slideshow" aria-hidden="true">
+      <div class="slide" style="background-image: url('IMG20260519151110.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519151642.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519151737.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519151801.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519151923.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519151934.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519152007.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519152037.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519152141.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519152151.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519152206.jpg');"></div>
+      <div class="slide" style="background-image: url('IMG20260519152743.jpg');"></div>
+    </div>
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">
+          <!-- Book SVG Icon -->
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+            </path>
+          </svg>
+        </div>
+        <h1>Librarian Portal</h1>
+        <p>Sign in to manage books and transactions</p>
+      </div>
+
+      <div id="login-error" class="error-message hidden" role="alert"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" autocomplete="username" placeholder="Enter username (admin)" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" autocomplete="current-password" placeholder="Enter password (admin123)"
+              required>
+            <button type="button" id="toggle-password" class="btn-toggle-password" aria-label="Show password">
+              <!-- Eye open/closed indicator via simple text/icons -->
+              <svg id="eye-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20"
+                height="20" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                </path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign In</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ================= APP WRAPPER ================= -->
+  <div id="app-wrapper" class="hidden">
+
+    <!-- APP HEADER -->
+    <header class="app-header">
+      <div class="header-container">
+        <div class="app-brand">
+          <img src="logo.png" alt="BOOK NEST logo" class="app-logo" />
+          <span>BOOK NEST</span>
+        </div>
+
+        <nav aria-label="Main Navigation">
+          <ul class="nav-menu">
+            <li>
+              <button class="nav-link active" data-target="dashboard">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z">
+                  </path>
+                </svg>
+                Dashboard
+              </button>
+            </li>
+            <li>
+              <button class="nav-link" data-target="books">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                  </path>
+                </svg>
+                Issued Books
+              </button>
+            </li>
+            <li>
+              <button class="nav-link" data-target="future">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 3v2m0 14v2m9-9h-2M5 12H3m14.95-6.95l-1.414 1.414M7.464 16.536l-1.414 1.414m12.728 0l-1.414-1.414M7.464 7.464L6.05 6.05M12 8a4 4 0 100 8 4 4 0 000-8z" />
+                </svg>
+                Future Scope
+              </button>
+            </li>
+            <li>
+              <button class="nav-link" data-target="issued">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                  </path>
+                </svg>
+                My Account
+              </button>
+            </li>
+            <li>
+              <button id="logout-button" class="btn btn-secondary btn-sm logout-btn">
+                Logout
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- APP MAIN CONTENT -->
+    <main class="app-main">
+
+      <!-- ================= 2. DASHBOARD VIEW ================= -->
+      <section id="section-dashboard" class="section-container">
+        <div class="welcome-banner">
+          <h2>Welcome to Book Nest...</h2>
+          <p>Here is an overview of your library status today. Use the navigation to manage inventory or issue books.
+          </p>
+        </div>
+
+        <div class="stats-grid">
+          <!-- Card: Total Books -->
+          <div class="stat-card">
+            <div class="stat-info">
+              <h3>Total Books</h3>
+              <div id="stat-total-books" class="stat-value">0</div>
+            </div>
+            <div class="stat-icon stat-books">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="24" height="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                </path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card: Issued Books -->
+          <div class="stat-card">
+            <div class="stat-info">
+              <h3>Issued Books</h3>
+              <div id="stat-issued-books" class="stat-value">0</div>
+            </div>
+            <div class="stat-icon stat-issued">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="24" height="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card: Available Books -->
+          <div class="stat-card">
+            <div class="stat-info">
+              <h3>Available Books</h3>
+              <div id="stat-available-books" class="stat-value">0</div>
+            </div>
+            <div class="stat-icon stat-available">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="24" height="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z">
+                </path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Quick Actions & Recent Inventory Search -->
+        <div class="control-panel">
+          <div class="search-filter-group">
+            <div class="search-input-wrapper">
+              <span class="search-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z">
+                  </path>
+                </svg>
+              </span>
+              <input type="text" id="dashboard-search" placeholder="Search books, journals, and digital resources...">
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <button id="quick-issue-btn" class="btn btn-secondary">
+              Issue Book
+            </button>
+            <button id="quick-add-btn" class="btn btn-primary">
+              Add New Book
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table id="dashboard-recent-table">
+            <thead>
+              <tr>
+                <th style="width: 15%">Book ID</th>
+                <th style="width: 35%">Title</th>
+                <th style="width: 25%">Author</th>
+                <th style="width: 15%">Category</th>
+                <th style="width: 10%">Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-recent-tbody">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 3. MANAGE BOOKS VIEW ================= -->
+      <section id="section-books" class="section-container hidden">
+        <div class="control-panel">
+          <div class="search-filter-group">
+            <!-- Search bar -->
+            <div class="search-input-wrapper">
+              <span class="search-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z">
+                  </path>
+                </svg>
+              </span>
+              <input type="text" id="book-search" placeholder="Search books by title, author, or ID...">
+            </div>
+
+            <!-- Category/Availability Filter -->
+            <select id="book-filter-status" class="filter-select" aria-label="Filter by Availability">
+              <option value="all">All Availability</option>
+              <option value="Available">Available</option>
+              <option value="Issued">Issued</option>
+            </select>
+          </div>
+
+          <button id="add-book-btn" class="btn btn-primary">
+            <!-- Plus Icon -->
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18" height="18"
+              xmlns="http://www.w3.org/2000/svg" style="display:inline-block; vertical-align:middle; margin-right:4px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Add New Book
+          </button>
+        </div>
+
+        <div id="books-grid" class="books-grid">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </section>
+
+      <!-- ================= 4. FUTURE SCOPE VIEW ================= -->
+      <section id="section-future" class="section-container hidden">
+        <div class="welcome-banner">
+          <h2>Future Scope & Upcoming Features</h2>
+          <p>A roadmap of modules and enhancements planned for the next phases of development.</p>
+        </div>
+
+        <div class="future-grid">
+          <div class="future-card">
+            <div class="future-card-top">
+              <span class="future-icon future-icon-indigo">AI</span>
+              <span class="future-tag planned">Planned</span>
+            </div>
+            <h3>AI-Based Book Recommendations</h3>
+            <p>Implement a machine learning algorithm to suggest books to users based on their reading history, preferences, and trending genres.</p>
+          </div>
+
+          <div class="future-card" onclick="openNarrator()" role="button" tabindex="0" onkeypress="if(event.key==='Enter') openNarrator();">
+            <div class="future-card-top">
+              <span class="future-icon future-icon-emerald">🎙️</span>
+              <span class="future-tag in-progress">In Progress</span>
+            </div>
+            <h3>Online Narrator</h3>
+            <p>Launch the Online Narrator full-screen interactive editor.</p>
+          </div>
+
+          <div class="future-card">
+            <div class="future-card-top">
+              <span class="future-icon future-icon-amber">🔔</span>
+              <span class="future-tag planned">Planned</span>
+            </div>
+            <h3>Automated Return Reminders</h3>
+            <p>Set up a scheduled notification system to automatically send alerts 2 days before a book's due date expires.</p>
+          </div>
+
+          <div class="future-card" onclick="toggleEbookPortal()" role="button" tabindex="0" onkeypress="if(event.key==='Enter') toggleEbookPortal();">
+            <div class="future-card-top">
+              <span class="future-icon future-icon-purple">📘</span>
+              <span class="future-tag researching">Researching</span>
+            </div>
+            <h3>Integrated E-Book Portal</h3>
+            <p>Upload PDFs and read them like real books with page-turning animations, bookmarks, and a table of uploaded e-books.</p>
+          </div>
+
+          <div class="future-card">
+            <div class="future-card-top">
+              <span class="future-icon future-icon-rose">⚙️</span>
+              <span class="future-tag planned">Planned</span>
+            </div>
+            <h3>C0-Scripting</h3>
+            <p>Develop a low-level scripting framework to automate library workflows and enable custom automation rules for administrators.</p>
+          </div>
+
+          <div class="future-card future-cta-card">
+            <div class="future-add-icon">+</div>
+            <p>Draft Next Feature</p>
+          </div>
+        </div>
+
+        <!-- E-Book Portal Interface -->
+        <div id="ebook-portal" class="ebook-portal-section hidden">
+          <button id="close-ebook-portal" class="ebook-close-btn" aria-label="Close e-book portal" onclick="toggleEbookPortal()">✕</button>
+          <style>
+            #ebook-portal {
+              --bg-color: #121214;
+              --table-color: #4a3325;
+              --book-cover: #1c1a17;
+              --page-color: #f7f4eb;
+              --gold-accent: #c5a059;
+              background: #121214;
+              color: #f7f4eb;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              position: fixed;
+              top: 0;
+              left: 0;
+              width: 100vw;
+              height: 100vh;
+              z-index: 99999;
+              overflow: hidden;
+              padding: 0;
+              margin: 0;
+              box-sizing: border-box;
+            }
+
+            #ebook-portal.hidden {
+              display: none !important;
+            }
+
+            body.no-scroll {
+              overflow: hidden !important;
+            }
+
+            #ebook-portal .ebook-close-btn {
+              position: absolute;
+              top: 1rem;
+              right: 1rem;
+              width: 40px;
+              height: 40px;
+              border: none;
+              border-radius: 50%;
+              background: rgba(255, 255, 255, 0.08);
+              color: #f7f4eb;
+              font-size: 1.1rem;
+              cursor: pointer;
+              display: grid;
+              place-items: center;
+              z-index: 10001;
+              transition: background 0.2s ease;
+            }
+
+            #ebook-portal .ebook-close-btn:hover {
+              background: rgba(255, 255, 255, 0.16);
+            }
+
+            #ebook-portal::before {
+              content: '';
+              position: absolute;
+              inset: 0;
+              background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.04), transparent 35%), radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.03), transparent 25%);
+              pointer-events: none;
+            }
+
+            #ebook-portal .scene {
+              position: relative;
+              width: 100%;
+              height: 100%;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              transform-style: preserve-3d;
+              transition: transform 1.5s ease-in-out;
+            }
+
+            #ebook-portal .table {
+              position: absolute;
+              width: min(95vw, 900px);
+              height: min(85vh, 600px);
+              background: radial-gradient(circle, #5c402f 0%, var(--table-color) 100%);
+              border-radius: 12px;
+              box-shadow: 0 60px 120px rgba(0, 0, 0, 0.8), inset 0 0 60px rgba(0, 0, 0, 0.6);
+              transform: rotateX(58deg) translateZ(-220px);
+              transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              transform-style: preserve-3d;
+            }
+
+            #ebook-portal .book-container {
+              position: absolute;
+              width: 340px;
+              height: 460px;
+              cursor: pointer;
+              transform-style: preserve-3d;
+              transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+              transform: translateZ(25px);
+            }
+
+            #ebook-portal.zoomed .table {
+              transform: rotateX(0deg) translateZ(0px) scale(1.05);
+            }
+
+            #ebook-portal.zoomed .book-container {
+              cursor: default;
+            }
+
+            #ebook-portal .tool-btn,
+            #ebook-portal .toolbar {
+              all: initial;
+            }
+
+            #ebook-portal .tool-btn {
+              font-family: sans-serif;
+            }
+
+            #ebook-portal .book {
+              position: relative;
+              width: 100%;
+              height: 100%;
+              transform-style: preserve-3d;
+              transition: transform 1s ease;
+            }
+
+            #ebook-portal .page {
+              position: absolute;
+              width: 100%;
+              height: 100%;
+              top: 0;
+              left: 0;
+              transform-origin: left center;
+              transform-style: preserve-3d;
+              transition: transform 1.4s cubic-bezier(0.645, 0.045, 0.355, 1);
+              box-shadow: inset 4px 0 12px rgba(0, 0, 0, 0.15);
+            }
+
+            #ebook-portal .front,
+            #ebook-portal .back {
+              position: absolute;
+              width: 100%;
+              height: 100%;
+              backface-visibility: hidden;
+              padding: 35px 30px;
+              display: flex;
+              flex-direction: column;
+              user-select: none;
+              overflow: hidden;
+              transition: box-shadow 1.4s cubic-bezier(0.645, 0.045, 0.355, 1);
+            }
+
+            #ebook-portal .back {
+              transform: rotateY(180deg);
+            }
+
+            #ebook-portal .cover-front {
+              background: linear-gradient(135deg, var(--book-cover) 0%, #0d0c0a 100%);
+              color: var(--gold-accent);
+              border-radius: 0 6px 6px 0;
+              border-left: 12px solid #0d0c0a;
+              justify-content: center;
+              align-items: center;
+              text-align: center;
+              box-shadow: 8px 8px 30px rgba(0, 0, 0, 0.6);
+            }
+
+            #ebook-portal .cover-front h1 {
+              font-size: 1.8rem;
+              letter-spacing: 4px;
+              border-bottom: 2px solid var(--gold-accent);
+              padding-bottom: 10px;
+              margin-bottom: 10px;
+              width: 80%;
+            }
+
+            #ebook-portal .cover-front h2 {
+              font-size: 1.1rem;
+              letter-spacing: 2px;
+              font-weight: 300;
+            }
+
+            #ebook-portal .cover-front .prompt-hint {
+              margin-top: 40px;
+              font-size: 0.8rem;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+              opacity: 0.7;
+            }
+
+            #ebook-portal .paper {
+              background-color: var(--page-color);
+              color: #2b2925;
+              border-radius: 0 5px 5px 0;
+              box-shadow: inset 20px 0 30px rgba(0, 0, 0, 0.02);
+            }
+
+            #ebook-portal .paper .back {
+              border-radius: 5px 0 0 5px;
+              border-right: 2px solid rgba(0, 0, 0, 0.15);
+              box-shadow: inset -20px 0 30px rgba(0, 0, 0, 0.05);
+            }
+
+            #ebook-portal .paper .front {
+              border-left: 2px solid rgba(0, 0, 0, 0.15);
+              box-shadow: inset 20px 0 30px rgba(0, 0, 0, 0.05);
+            }
+
+            #ebook-portal .paper h3 {
+              font-size: 1.1rem;
+              margin-bottom: 12px;
+              color: #111;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+              border-bottom: 1px dashed #ccc;
+              padding-bottom: 4px;
+            }
+
+            #ebook-portal .paper p {
+              font-size: 0.82rem;
+              line-height: 1.55;
+              text-align: justify;
+              margin-bottom: 8px;
+              padding: 2px 4px;
+              border-radius: 4px;
+              transition: background-color 0.3s ease;
+            }
+
+            #ebook-portal .paper p.highlighted {
+              background-color: rgba(255, 235, 59, 0.55);
+              box-shadow: 0 0 4px rgba(255, 235, 59, 0.4);
+            }
+
+            #ebook-portal .nav-zone {
+              position: absolute;
+              top: 0;
+              width: 50%;
+              height: 100%;
+              z-index: 1000;
+              display: none;
+              cursor: pointer;
+            }
+            #ebook-portal.zoomed .nav-zone { display: block; }
+            #ebook-portal .nav-left { left: -50%; }
+            #ebook-portal .nav-right { right: -50%; }
+
+            #ebook-portal .bookmark-btn {
+              position: absolute;
+              top: -32px;
+              left: 25px;
+              background: #ab2a2a;
+              color: white;
+              border: none;
+              padding: 6px 12px;
+              font-family: sans-serif;
+              font-size: 11px;
+              letter-spacing: 1px;
+              cursor: pointer;
+              z-index: 2000;
+              border-radius: 3px;
+              display: none;
+              box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+              transition: background 0.2s;
+            }
+            #ebook-portal .bookmark-btn:hover { background: #c23434; }
+            #ebook-portal.zoomed .bookmark-btn { display: block; }
+
+            #ebook-portal .toolbar {
+              position: absolute;
+              top: 20px;
+              right: 20px;
+              display: none;
+              gap: 10px;
+              z-index: 9999;
+              background: rgba(28, 26, 23, 0.8);
+              padding: 8px 12px;
+              border-radius: 8px;
+              backdrop-filter: blur(10px);
+              -webkit-backdrop-filter: blur(10px);
+              box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+              border: 1px solid rgba(255, 255, 255, 0.1);
+              animation: fadeIn 0.4s ease forwards;
+            }
+            #ebook-portal.zoomed .toolbar { display: flex; }
+
+            #ebook-portal .tool-btn {
+              background: transparent;
+              border: none;
+              font-size: 20px;
+              cursor: pointer;
+              width: 42px;
+              height: 42px;
+              border-radius: 6px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+            }
+            #ebook-portal .tool-btn:hover {
+              background: rgba(255, 255, 255, 0.15);
+              transform: translateY(-2px);
+            }
+            #ebook-portal .tool-btn.active {
+              background: var(--gold-accent);
+              box-shadow: 0 0 12px var(--gold-accent);
+              transform: scale(1.05);
+            }
+
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(-10px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+
+            #ebook-portal .ribbon {
+              position: absolute;
+              top: 0;
+              right: 25px;
+              width: 18px;
+              height: 0;
+              background: #ab2a2a;
+              z-index: 900;
+              transition: height 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+              box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.25);
+              pointer-events: none;
+            }
+            #ebook-portal .ribbon::after {
+              content: '';
+              position: absolute;
+              bottom: -10px;
+              left: 0;
+              border-left: 9px solid #ab2a2a;
+              border-right: 9px solid #ab2a2a;
+              border-bottom: 10px solid transparent;
+            }
+            #ebook-portal .ribbon.active { height: 82%; }
+
+            #ebook-portal #p1 { z-index: 8; }
+            #ebook-portal #p2 { z-index: 7; }
+            #ebook-portal #p3 { z-index: 6; }
+            #ebook-portal #p4 { z-index: 5; }
+            #ebook-portal #p5 { z-index: 4; }
+            #ebook-portal #p6 { z-index: 3; }
+            #ebook-portal #p7 { z-index: 2; }
+
+            #ebook-portal .flipped { transform: rotateY(-180deg); }
+            #ebook-portal .flipped .front { box-shadow: inset 30px 0 50px rgba(0, 0, 0, 0.4); }
+            #ebook-portal .flipped .back { box-shadow: inset -10px 0 30px rgba(0, 0, 0, 0.05); }
+          </style>
+
+          <div class="toolbar" id="toolbar">
+            <button class="tool-btn" id="pencilTool1" data-tool="pencil" title="Pencil">✏️</button>
+            <button class="tool-btn" id="eraserTool" data-tool="eraser" title="Eraser">🧹</button>
+            <button class="tool-btn" id="highlighterTool" data-tool="highlighter" title="Highlighter">🖍️</button>
+            <button class="tool-btn" id="penTool" data-tool="pen" title="Pen">✒️</button>
+            <button class="tool-btn" id="pencilTool2" data-tool="finepencil" title="Fine Pencil">📝</button>
+          </div>
+
+          <div class="scene">
+            <div class="table">
+              <div class="book-container" id="bookContainer">
+                <div class="nav-zone nav-left" id="navLeft"></div>
+                <div class="nav-zone nav-right" id="navRight"></div>
+                <button class="bookmark-btn" id="bookmarkBtn">🔖 Bookmark</button>
+
+                <div class="book" id="book">
+                  <div class="page" id="p1">
+                    <div class="front cover-front">
+                      <h1>THE METAMORPHOSIS</h1>
+                      <h2>FRANZ KAFKA</h2>
+                      <p class="prompt-hint">Click to Open Book</p>
+                    </div>
+                    <div class="back paper">
+                      <h3>Synopsis</h3>
+                      <p>The Metamorphosis is a classic of world literature, written by the Czech Franz Kafka and published in 1915. It is an unusual story.</p>
+                      <p>Many literary critics believe that it is a metaphor for the man who grew up in the industrial era, treated as a new slave, condemned to live the mistreatment and injustices of the system.</p>
+                      <p>It is a short novel that tells the curious transformation of Gregory Samsa into an insect.</p>
+                    </div>
+                  </div>
+
+                  <div class="page" id="p2">
+                    <div class="front paper">
+                      <h3>Chapter I</h3>
+                      <p>One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin.</p>
+                      <p>He lay on his armour-like back, and if he lifted his head a little he could see his brown belly, slightly domed and divided by arches into stiff sections. The bedding was hardly able to cover it and seemed ready to slide off any moment.</p>
+                      <div class="ribbon" id="ribbonP2"></div>
+                    </div>
+                    <div class="back paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked.</p>
+                      <p>"What's happened to me?" he thought. It wasn't a dream. His room, a proper human room although a little too small, lay peacefully between its four familiar walls. A collection of textile samples lay spread out on the table.</p>
+                      <div class="ribbon" id="ribbonP3"></div>
+                    </div>
+                  </div>
+
+                  <div class="page" id="p3">
+                    <div class="front paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>Samsa was a travelling salesman - and above it there hung a picture that he had recently cut out of an illustrated magazine and housed in a nice, gilded frame.</p>
+                      <p>It showed a lady fitted out with a fur hat and fur boa who sat upright, raising a heavy fur muff that covered the whole of her lower arm towards the viewer.</p>
+                      <div class="ribbon" id="ribbonP4"></div>
+                    </div>
+                    <div class="back paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>Gregor then turned to look out the window at the dull weather. Drops of rain could be heard hitting the pane, which made him feel quite sad.</p>
+                      <p>"How about if I sleep a little bit longer and forget all this nonsense", he thought, but that was something he was unable to do because he was used to sleeping on his right side.</p>
+                      <div class="ribbon" id="ribbonP5"></div>
+                    </div>
+                  </div>
+
+                  <div class="page" id="p4">
+                    <div class="front paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>In his present state he couldn't get into that position. However hard he threw himself onto his right, he always rolled back to where he was.</p>
+                      <p>He must have tried it a hundred times, shut his eyes so that he wouldn't have to look at the floundering legs, and only stopped when he began to feel a mild, dull pain there that he had never felt before.</p>
+                      <div class="ribbon" id="ribbonP6"></div>
+                    </div>
+                    <div class="back paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>"Oh, God", he thought, "what a strenuous career it is that I've chosen! Travelling day in and day out. Doing business like this takes much more effort than doing your own business at home, and on top of that there's the curse of travelling, worries about making train connections, bad and irregular food."</p>
+                      <div class="ribbon" id="ribbonP7"></div>
+                    </div>
+                  </div>
+
+                  <div class="page" id="p5">
+                    <div class="front paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>"...contact with different people all the time so that you can never get to know anyone or become friendly with them. It can all go to Hell!"</p>
+                      <p>He felt a slight itch up on his belly; pushed himself slowly up on his back towards the headboard so that he could lift his head better; found where the itch was, and saw that it was covered with lots of little white spots.</p>
+                      <div class="ribbon" id="ribbonP8"></div>
+                    </div>
+                    <div class="back paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>He didn't know what to make of it; and when he tried to feel the place with one of his legs he drew it quickly back because as soon as he touched it he was overcome by a cold shudder.</p>
+                      <p>He slid back into his former position. "Getting up early all the time", he thought, "it makes you stupid. You've got to get enough sleep."</p>
+                      <div class="ribbon" id="ribbonP9"></div>
+                    </div>
+                  </div>
+
+                  <div class="page" id="p6">
+                    <div class="front paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>"Other travelling salesmen live a life of luxury. For instance, whenever I go back to the guest house during the morning to copy out the contract, these gentlemen are always still sitting there eating their breakfasts. I ought to just try that with my boss; I'd get kicked out on the spot."</p>
+                      <div class="ribbon" id="ribbonP10"></div>
+                    </div>
+                    <div class="back paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>And he looked over at the alarm clock, ticking on the chest of drawers. "God in Heaven!" he thought. It was half past six and the hands were quietly moving forwards, it was even later than half past, more like quarter to seven. Had the alarm clock not rung?</p>
+                      <div class="ribbon" id="ribbonP11"></div>
+                    </div>
+                  </div>
+
+                  <div class="page" id="p7">
+                    <div class="front paper">
+                      <h3>Chapter I (Cont.)</h3>
+                      <p>There was a cautious knock at the door near his head. "Gregor", somebody called - it was his mother - "it's quarter to seven. Didn't you want to go somewhere?"</p>
+                      <p>That gentle voice! Gregor was shocked when he heard his own voice answering, it could hardly be recognised as the voice he had had before. There was a painful squeaking mixed in with it.</p>
+                    </div>
+                    <div class="back cover-front" style="border-radius: 6px 0 0 6px; border-left: none; border-right: 12px solid #0d0c0a;">
+                      <h2>END OF PREVIEW</h2>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <script>
+            (function() {
+              const portal = document.getElementById('ebook-portal');
+              const bookContainer = portal.querySelector('#bookContainer');
+              const book = portal.querySelector('#book');
+              const navLeft = portal.querySelector('#navLeft');
+              const navRight = portal.querySelector('#navRight');
+              const bookmarkBtn = portal.querySelector('#bookmarkBtn');
+              const tools = portal.querySelectorAll('.tool-btn');
+              const closeBtn = portal.querySelector('#close-ebook-portal');
+              let activeToolName = null;
+
+              const pages = [
+                portal.querySelector('#p1'),
+                portal.querySelector('#p2'),
+                portal.querySelector('#p3'),
+                portal.querySelector('#p4'),
+                portal.querySelector('#p5'),
+                portal.querySelector('#p6'),
+                portal.querySelector('#p7')
+              ];
+
+              let isZoomed = false;
+              let currentSpread = 0;
+              const maxSpread = pages.length;
+
+              bookContainer.addEventListener('click', function(e) {
+                if (!isZoomed) {
+                  e.stopPropagation();
+                  portal.classList.add('zoomed');
+                  isZoomed = true;
+                  book.style.transform = 'translateX(52%)';
+                  checkSavedBookmark();
+                }
+              });
+
+              navRight.addEventListener('click', function(e) {
+                if (activeToolName) return;
+                e.stopPropagation();
+                if (currentSpread < maxSpread) {
+                  pages[currentSpread].classList.add('flipped');
+                  pages[currentSpread].style.zIndex = currentSpread + 10;
+                  currentSpread++;
+                  updateRibbonVisibility();
+                }
+              });
+
+              navLeft.addEventListener('click', function(e) {
+                if (activeToolName) return;
+                e.stopPropagation();
+                if (currentSpread > 0) {
+                  currentSpread--;
+                  pages[currentSpread].classList.remove('flipped');
+                  pages[currentSpread].style.zIndex = 20 - currentSpread;
+                  updateRibbonVisibility();
+                }
+              });
+
+              portal.querySelectorAll('.paper p').forEach(function(paragraph) {
+                paragraph.addEventListener('click', function(e) {
+                  if (activeToolName === 'highlighter') {
+                    e.stopPropagation();
+                    paragraph.classList.add('highlighted');
+                  } else if (activeToolName === 'eraser') {
+                    e.stopPropagation();
+                    paragraph.classList.remove('highlighted');
+                  }
+                });
+              });
+
+              bookmarkBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const savedPage = localStorage.getItem('metamorphosisBookmark');
+                if (savedPage && parseInt(savedPage, 10) === currentSpread) {
+                  localStorage.removeItem('metamorphosisBookmark');
+                } else {
+                  localStorage.setItem('metamorphosisBookmark', currentSpread);
+                }
+                updateRibbonVisibility();
+              });
+
+              tools.forEach(function(tool) {
+                tool.addEventListener('click', function(e) {
+                  e.stopPropagation();
+                  const toolType = tool.getAttribute('data-tool');
+                  portal.classList.remove('tool-pencil', 'tool-eraser', 'tool-highlighter', 'tool-pen', 'tool-finepencil');
+                  if (tool.classList.contains('active')) {
+                    tool.classList.remove('active');
+                    activeToolName = null;
+                  } else {
+                    tools.forEach(function(t) { t.classList.remove('active'); });
+                    tool.classList.add('active');
+                    activeToolName = toolType;
+                    portal.classList.add('tool-' + toolType);
+                  }
+                });
+              });
+
+              if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                  portal.classList.add('hidden');
+                  document.body.classList.remove('no-scroll');
+                });
+              }
+
+              function updateRibbonVisibility() {
+                portal.querySelectorAll('.ribbon').forEach(function(r) {
+                  r.classList.remove('active');
+                });
+                const savedSpread = localStorage.getItem('metamorphosisBookmark');
+                if (!savedSpread) return;
+                const bookmarkedIndex = parseInt(savedSpread, 10);
+                if (currentSpread === bookmarkedIndex) {
+                  const ribbonId = 'ribbonP' + (bookmarkedIndex * 2);
+                  const secondaryRibbonId = 'ribbonP' + ((bookmarkedIndex * 2) + 1);
+                  const targetRibbon = portal.querySelector('#' + ribbonId) || portal.querySelector('#' + secondaryRibbonId);
+                  if (targetRibbon) targetRibbon.classList.add('active');
+                }
+              }
+
+              function checkSavedBookmark() {
+                const savedSpread = localStorage.getItem('metamorphosisBookmark');
+                if (!savedSpread) return;
+                const targetSpread = parseInt(savedSpread, 10);
+                let delay = 0;
+                while (currentSpread < targetSpread) {
+                  const index = currentSpread;
+                  setTimeout(function() {
+                    pages[index].classList.add('flipped');
+                    pages[index].style.zIndex = index + 10;
+                  }, delay);
+                  currentSpread++;
+                  delay += 180;
+                }
+                setTimeout(updateRibbonVisibility, delay);
+              }
+            })();
+          </script>
+        </div>
+      </section>
+
+      <!-- ================= 5. MY ACCOUNT VIEW ================= -->
+      <section id="section-issued" class="section-container hidden">
+
+        <!-- 1. Profile Quick-View -->
+        <div class="ma-profile-card">
+          <div class="ma-profile-details">
+            <div class="ma-profile-avatar">AP</div>
+            <div class="ma-profile-text">
+              <h2>Abhishek Prasad</h2>
+              <p>Department: <b>Computer Science</b></p>
+              <p>Library UID: #LIB-8B-2026</p>
+            </div>
+          </div>
+          <div class="ma-account-badge">Verified Student Account</div>
+        </div>
+
+        <!-- 2. Actionable Insights Grid -->
+        <div class="ma-stats-grid">
+          <div class="ma-stat-box ma-stat-borrowed">
+            <h3>Currently Borrowed</h3>
+            <div class="ma-stat-value">2 <span>/ 5 book limit</span></div>
+          </div>
+          <div class="ma-stat-box ma-stat-overdue">
+            <h3>Overdue Alerts</h3>
+            <div class="ma-stat-value ma-text-danger">1</div>
+          </div>
+          <div class="ma-stat-box ma-stat-returned">
+            <h3>Total Returned</h3>
+            <div class="ma-stat-value">18</div>
+          </div>
+        </div>
+
+        <!-- 3. Active Management Panel -->
+        <h3 class="ma-section-header">📖 Books Currently with You</h3>
+        <div class="ma-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Book Details</th>
+                <th>Issued On</th>
+                <th>Due Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="ma-row-alert">
+                <td>
+                  <strong>Secondary School Mathematics for Class 8</strong>
+                  <span class="ma-title-subtext">Author: R.S. Aggarwal</span>
+                </td>
+                <td>14 May 2026</td>
+                <td><span class="ma-alert-tag">28 May 2026 (Overdue)</span></td>
+                <td><button class="ma-action-button ma-button-locked" disabled>Renewal Locked</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Tales from Shakespeare</strong>
+                  <span class="ma-title-subtext">Author: Charles and Mary Lamb</span>
+                </td>
+                <td>02 June 2026</td>
+                <td><strong>16 June 2026</strong></td>
+                <td><button class="ma-action-button">Request Renewal</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 4. Historical Tracking Panel -->
+        <h3 class="ma-section-header">⏱️ Recently Returned Books</h3>
+        <div class="ma-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Book Details</th>
+                <th>Returned On</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>DAV Textbook: English Literature for Class VIII</strong>
+                  <span class="ma-title-subtext">Author: DAV Board Publication</span>
+                </td>
+                <td>25 May 2026</td>
+                <td><span class="ma-status-success">✓ Returned On Time</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>The Discovery of India</strong>
+                  <span class="ma-title-subtext">Author: Jawaharlal Nehru</span>
+                </td>
+                <td>10 May 2026</td>
+                <td><span class="ma-status-success">✓ Returned On Time</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Library Management System. Simple, clean, and locally stored dashboard.</p>
+    </footer>
+
+  </div>
+
+  <!-- ================= DIALOG MODALS ================= -->
+
+  <!-- Modal: Add / Edit Book -->
+  <dialog id="book-dialog">
+    <div class="dialog-header">
+      <h2 id="book-dialog-title">Add New Book</h2>
+      <button type="button" class="dialog-close" data-close-dialog="book-dialog" aria-label="Close dialog">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div id="book-dialog-error" class="error-message hidden" role="alert"></div>
+
+    <form id="book-form">
+      <!-- Hidden inputs to track if editing -->
+      <input type="hidden" id="book-action-mode" value="add">
+      <input type="hidden" id="book-original-id" value="">
+
+      <div class="form-group">
+        <label for="book-id">Book ID (Unique)</label>
+        <input type="text" id="book-id" placeholder="e.g. BK-1005" required>
+      </div>
+
+      <div class="form-group">
+        <label for="book-title">Book Title</label>
+        <input type="text" id="book-title" placeholder="e.g. The Hobbit" required>
+      </div>
+
+      <div class="form-group">
+        <label for="book-author">Author Name</label>
+        <input type="text" id="book-author" placeholder="e.g. J.R.R. Tolkien" required>
+      </div>
+
+      <div class="form-group">
+        <label for="book-category">Category</label>
+        <select id="book-category" required>
+          <option value="">Select Category</option>
+          <option value="Fiction">Fiction</option>
+          <option value="Non-Fiction">Non-Fiction</option>
+          <option value="Science">Science</option>
+          <option value="History">History</option>
+          <option value="Biography">Biography</option>
+          <option value="Technology">Technology</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="book-cover-url">Cover Image URL</label>
+        <input type="url" id="book-cover-url" placeholder="e.g. https://images.unsplash.com/photo-...">
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="book-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Book</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Issue Book -->
+  <dialog id="issue-dialog">
+    <div class="dialog-header">
+      <h2>Issue Book to Student</h2>
+      <button type="button" class="dialog-close" data-close-dialog="issue-dialog" aria-label="Close dialog">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div id="issue-dialog-error" class="error-message hidden" role="alert"></div>
+
+    <form id="issue-form">
+      <div class="form-group">
+        <label for="issue-book-select">Select Available Book</label>
+        <select id="issue-book-select" required>
+          <!-- Dynamically populated only with Available books -->
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="issue-student-name">Student / Member Name</label>
+        <input type="text" id="issue-student-name" placeholder="Enter student's full name" required>
+      </div>
+
+      <div class="form-group">
+        <label for="issue-date">Issue Date</label>
+        <input type="date" id="issue-date" required>
+      </div>
+
+      <div class="form-group">
+        <label for="issue-return-date">Expected Return Date</label>
+        <input type="date" id="issue-return-date" required>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="issue-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">Issue Book</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Online Narrator overlay -->
+  <div id="narrator-overlay" aria-hidden="true">
+    <button class="narrator-close" aria-label="Close narrator" onclick="closeNarrator()">✕</button>
+    <div class="narrator-panel" role="dialog" aria-modal="true" aria-label="Online Narrator">
+      <aside class="narrator-aside">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="text-white font-bold">Manuscript</h1>
+          <button onclick="addNewChapter()" class="bg-blue-500 text-white px-2 py-1 rounded text-sm">+ Add</button>
+        </div>
+        <nav class="space-y-4 text-sm">
+          <ul id="chapterList" class="mt-2 space-y-2">
+            <li id="chapter1" class="chapter-item bg-slate-700 text-white p-2 rounded flex items-center justify-between group">
+              <span contenteditable="true" class="flex-1 outline-none">The Rehearsal Dinner</span>
+            </li>
+          </ul>
+        </nav>
+        <div class="mt-auto text-xl cursor-pointer hover:text-red-400 transition" onclick="deleteSelectedChapter()">
+          <span>🗑️</span>
+        </div>
+      </aside>
+      <main class="narrator-main">
+        <div id="contentWrapper" class="max-w-3xl mx-auto">
+          <h1 id="docTitle" class="text-3xl font-bold text-center mb-8 serif" contenteditable="true">The Rehearsal Dinner</h1>
+          <div id="docBody" class="serif text-lg leading-relaxed text-gray-800" contenteditable="true">
+            <p>Click here to start writing your chapter...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- script link -->
+  <script>
+    // Overlay open/close
+    function openNarrator() {
+      const ov = document.getElementById('narrator-overlay');
+      if (!ov) return;
+      ov.classList.add('open');
+      ov.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('no-scroll');
+      // focus first editable
+      const first = ov.querySelector('[contenteditable]');
+      if (first) first.focus();
+    }
+
+    function closeNarrator() {
+      const ov = document.getElementById('narrator-overlay');
+      if (!ov) return;
+      ov.classList.remove('open');
+      ov.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('no-scroll');
+    }
+
+    // Close on ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeNarrator();
+    });
+
+    // Chapter management (used inside overlay)
+    let selectedChapterId = 'chapter1';
+
+    function addNewChapter() {
+      const list = document.getElementById('chapterList');
+      if (!list) return;
+      const newId = 'chapter_' + Date.now();
+      const newLi = document.createElement('li');
+      newLi.id = newId;
+      newLi.className = "chapter-item p-2 hover:bg-slate-700 rounded flex items-center justify-between cursor-pointer";
+      newLi.innerHTML = `<span contenteditable="true" class="flex-1 outline-none">New Chapter</span>`;
+      newLi.onclick = () => { selectedChapterId = newId; };
+      list.appendChild(newLi);
+      selectedChapterId = newId;
+    }
+
+    function deleteSelectedChapter() {
+      const chapter = document.getElementById(selectedChapterId);
+      if (chapter) {
+        chapter.remove();
+        const title = document.getElementById('docTitle');
+        const body = document.getElementById('docBody');
+        if (title) title.innerText = "Chapter Deleted";
+        if (body) body.innerHTML = "<p>Select or create a new chapter.</p>";
+      }
+    }
+  </script>
+  <script src="script.js"></script>
+</body>
+
+</html>
