@@ -77,7 +77,26 @@
       color: #f8fafc;
       display: flex;
       flex-direction: column;
-      padding: 1rem;
+      position: relative;
+      height: 100%;
+      padding: 1rem 1rem 5rem;
+    }
+    #narrator-overlay .narrator-aside .delete-chapter {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      margin: 0;
+      padding: 0.8rem 1rem;
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.06);
+      text-align: center;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    #narrator-overlay .narrator-aside .delete-chapter:hover {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.12);
     }
     #narrator-overlay .narrator-main {
       flex: 1;
@@ -108,7 +127,6 @@
   <main id="login-section" class="login-container">
     <!-- Background Slideshow -->
     <div class="login-slideshow" aria-hidden="true">
-      <div class="slide" style="background-image: url('IMG20260519151110.jpg');"></div>
       <div class="slide" style="background-image: url('IMG20260519151642.jpg');"></div>
       <div class="slide" style="background-image: url('IMG20260519151737.jpg');"></div>
       <div class="slide" style="background-image: url('IMG20260519151801.jpg');"></div>
@@ -122,47 +140,158 @@
       <div class="slide" style="background-image: url('IMG20260519152743.jpg');"></div>
     </div>
     <div class="login-card">
-      <div class="login-header">
-        <div class="login-logo">
-          <!-- Book SVG Icon -->
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
-            </path>
-          </svg>
-        </div>
-        <h1>Librarian Portal</h1>
-        <p>Sign in to manage books and transactions</p>
+      <h2 class="text-2xl font-bold text-center text-white mb-2">Welcome to Book Nest</h2>
+      <p class="text-center text-muted mb-6 text-sm">Please sign in to continue</p>
+
+      <!-- Role Toggle -->
+      <div class="flex bg-transparent rounded-lg p-1 mb-6" style="gap:0.5rem;">
+        <button id="studentBtn" onclick="setRole('student')" class="flex-1 py-2 text-sm font-medium rounded-md bg-[var(--primary)] text-white transition">Student</button>
+        <button id="hostBtn" onclick="setRole('host')" class="flex-1 py-2 text-sm font-medium rounded-md text-gray-400 hover:text-[var(--primary)] transition">Host</button>
       </div>
 
       <div id="login-error" class="error-message hidden" role="alert"></div>
 
       <form id="login-form">
+        <!-- New Signup Fields (hidden by default) -->
+        <div id="signup-fields" class="hidden">
+          <div class="form-group mb-4">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" placeholder="Enter your full name" class="w-full mt-1 p-3 border border-transparent rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
+          </div>
+          <div class="form-group mb-4">
+            <label for="department">Department</label>
+            <input type="text" id="department" placeholder="e.g. Computer Science, Arts" class="w-full mt-1 p-3 border border-transparent rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
+          </div>
+        </div>
+
         <div class="form-group">
-          <label for="username">Username</label>
-          <input type="text" id="username" autocomplete="username" placeholder="Enter username (admin)" required>
+          <label id="username-label" for="username">Username</label>
+          <input type="text" id="username" autocomplete="username" placeholder="Enter username (admin)" required class="w-full mt-1 p-3 border border-transparent rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <div class="password-wrapper">
-            <input type="password" id="password" autocomplete="current-password" placeholder="Enter password (admin123)"
-              required>
+            <input type="password" id="password" autocomplete="current-password" placeholder="Enter password" required class="w-full mt-1 p-3 border border-transparent rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
             <button type="button" id="toggle-password" class="btn-toggle-password" aria-label="Show password">
-              <!-- Eye open/closed indicator via simple text/icons -->
-              <svg id="eye-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20"
-                height="20" xmlns="http://www.w3.org/2000/svg">
+              <svg id="eye-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
-                </path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
               </svg>
             </button>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign In</button>
+        <input type="hidden" id="login-role" name="role" value="student">
+        <input type="hidden" id="auth-action-mode" name="auth-mode" value="login">
+        <div style="margin-top:1rem;">
+          <button type="button" id="signInStudentBtn" class="btn btn-primary" style="width:100%; display:flex;" onclick="signInAs('student')">Sign in as Student</button>
+          <button type="button" id="signInHostBtn" class="btn btn-primary" style="width:100%; display:none; margin-top:0.5rem;" onclick="signInAs('host')">Sign in as Host</button>
+          <button type="submit" id="signUpBtn" class="btn btn-primary hidden" style="width:100%; display:none;">Register & Sign Up</button>
+        </div>
       </form>
+
+      <!-- Toggle auth mode container -->
+      <div id="signup-toggle-wrapper" class="text-center mt-6 text-sm" style="color: var(--text-medium);">
+        <span id="toggle-prompt-text">New student?</span> 
+        <a href="#" id="toggle-auth-mode-link" class="text-[var(--primary)] hover:underline ml-1 font-semibold">Sign Up here</a>
+      </div>
+
+      <script>
+        function setRole(role) {
+          const studentBtn = document.getElementById('studentBtn');
+          const hostBtn = document.getElementById('hostBtn');
+          const signInStudentBtn = document.getElementById('signInStudentBtn');
+          const signInHostBtn = document.getElementById('signInHostBtn');
+          const roleInput = document.getElementById('login-role');
+          const toggleWrapper = document.getElementById('signup-toggle-wrapper');
+
+          if (role === 'host') {
+            setAuthMode('login');
+          }
+
+          if (role === 'student') {
+            studentBtn.className = "flex-1 py-2 text-sm font-medium rounded-md bg-[var(--primary)] text-white transition";
+            hostBtn.className = "flex-1 py-2 text-sm font-medium rounded-md text-gray-400 hover:text-[var(--primary)] transition";
+            if (roleInput) roleInput.value = 'student';
+            if (toggleWrapper) toggleWrapper.classList.remove('hidden');
+            
+            const authMode = document.getElementById('auth-action-mode')?.value || 'login';
+            if (authMode === 'login') {
+              if (signInStudentBtn) signInStudentBtn.style.display = 'flex';
+              if (signInHostBtn) signInHostBtn.style.display = 'none';
+            }
+          } else {
+            hostBtn.className = "flex-1 py-2 text-sm font-medium rounded-md bg-[var(--primary)] text-white transition";
+            studentBtn.className = "flex-1 py-2 text-sm font-medium rounded-md text-gray-400 hover:text-[var(--primary)] transition";
+            if (roleInput) roleInput.value = 'host';
+            if (signInStudentBtn) signInStudentBtn.style.display = 'none';
+            if (signInHostBtn) signInHostBtn.style.display = 'flex';
+            if (toggleWrapper) toggleWrapper.classList.add('hidden');
+          }
+        }
+
+        function setAuthMode(mode) {
+          const authModeInput = document.getElementById('auth-action-mode');
+          const signupFields = document.getElementById('signup-fields');
+          const usernameLabel = document.getElementById('username-label');
+          const usernameInput = document.getElementById('username');
+          const signInStudentBtn = document.getElementById('signInStudentBtn');
+          const signUpBtn = document.getElementById('signUpBtn');
+          const promptText = document.getElementById('toggle-prompt-text');
+          const toggleLink = document.getElementById('toggle-auth-mode-link');
+          const loginCardSubtitle = document.querySelector('.login-card p');
+
+          if (authModeInput) authModeInput.value = mode;
+
+          if (mode === 'signup') {
+            if (signupFields) signupFields.classList.remove('hidden');
+            if (usernameLabel) usernameLabel.textContent = 'Email Address';
+            if (usernameInput) {
+              usernameInput.placeholder = 'Enter email address';
+              usernameInput.type = 'email';
+            }
+            if (signInStudentBtn) signInStudentBtn.style.display = 'none';
+            if (signUpBtn) {
+              signUpBtn.classList.remove('hidden');
+              signUpBtn.style.display = 'flex';
+            }
+            if (promptText) promptText.textContent = 'Already registered?';
+            if (toggleLink) toggleLink.textContent = 'Sign In here';
+            if (loginCardSubtitle) loginCardSubtitle.textContent = 'Create a new student account';
+          } else {
+            if (signupFields) signupFields.classList.add('hidden');
+            if (usernameLabel) usernameLabel.textContent = 'Username';
+            if (usernameInput) {
+              usernameInput.placeholder = 'Enter username (admin)';
+              usernameInput.type = 'text';
+            }
+            if (signInStudentBtn) signInStudentBtn.style.display = 'flex';
+            if (signUpBtn) {
+              signUpBtn.classList.add('hidden');
+              signUpBtn.style.display = 'none';
+            }
+            if (promptText) promptText.textContent = 'New student?';
+            if (toggleLink) toggleLink.textContent = 'Sign Up here';
+            if (loginCardSubtitle) loginCardSubtitle.textContent = 'Please sign in to continue';
+          }
+        }
+
+        document.getElementById('toggle-auth-mode-link')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          const currentMode = document.getElementById('auth-action-mode')?.value || 'login';
+          setAuthMode(currentMode === 'login' ? 'signup' : 'login');
+        });
+
+        function signInAs(role) {
+          const roleInput = document.getElementById('login-role');
+          if (roleInput) roleInput.value = role;
+          const form = document.getElementById('login-form');
+          if (form) {
+            form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+          }
+        }
+      </script>
     </div>
   </main>
 
@@ -198,19 +327,21 @@
                     d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
                   </path>
                 </svg>
-                Issued Books
+                Books
               </button>
             </li>
+
             <li>
-              <button class="nav-link" data-target="future">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M12 3v2m0 14v2m9-9h-2M5 12H3m14.95-6.95l-1.414 1.414M7.464 16.536l-1.414 1.414m12.728 0l-1.414-1.414M7.464 7.464L6.05 6.05M12 8a4 4 0 100 8 4 4 0 000-8z" />
+              <button class="nav-link" data-target="ebook">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:18px; height:18px; margin-right:6px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 4H7a2 2 0 00-2 2v12a2 2 0 002 2h14V4z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h8M7 12h8M7 16h5" />
                 </svg>
-                Future Scope
+                E-book
               </button>
             </li>
+
             <li>
               <button class="nav-link" data-target="issued">
                 <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
@@ -222,6 +353,14 @@
                 My Account
               </button>
             </li>
+            <li>
+              <button class="nav-link" data-target="notifications" aria-label="Notifications" style="position: relative; padding: 0.25rem 0.5rem; display: flex; align-items: center; background: transparent; border: none; cursor: pointer;">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:20px; height:20px; margin:0;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"></path>
+                </svg>
+                <span id="notif-badge" class="notif-badge hidden" style="margin-left: 2px;">0</span>
+              </button>
+             </li>
             <li>
               <button id="logout-button" class="btn btn-secondary btn-sm logout-btn">
                 Logout
@@ -238,9 +377,16 @@
       <!-- ================= 2. DASHBOARD VIEW ================= -->
       <section id="section-dashboard" class="section-container">
         <div class="welcome-banner">
-          <h2>Welcome to Book Nest...</h2>
+          <h2>Welcome to Book Nest</h2>
           <p>Here is an overview of your library status today. Use the navigation to manage inventory or issue books.
           </p>
+        </div>
+
+        <div class="section-search-bar" style="margin: 1.5rem 0; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 220px;">
+            <label for="dashboard-search" class="sr-only">Search dashboard</label>
+            <input id="dashboard-search" type="search" placeholder="Search recent issued books..." style="width:100%; padding:0.9rem 1rem; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.05); color:#fff;" />
+          </div>
         </div>
 
         <div class="stats-grid">
@@ -251,11 +397,9 @@
               <div id="stat-total-books" class="stat-value">0</div>
             </div>
             <div class="stat-icon stat-books">
-              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="24" height="24"
-                xmlns="http://www.w3.org/2000/svg">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
-                </path>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
               </svg>
             </div>
           </div>
@@ -267,10 +411,9 @@
               <div id="stat-issued-books" class="stat-value">0</div>
             </div>
             <div class="stat-icon stat-issued">
-              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="24" height="24"
-                xmlns="http://www.w3.org/2000/svg">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                <path d="m12 13-3-3m0 0 3-3m-3 3h8"/>
               </svg>
             </div>
           </div>
@@ -282,48 +425,29 @@
               <div id="stat-available-books" class="stat-value">0</div>
             </div>
             <div class="stat-icon stat-available">
-              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="24" height="24"
-                xmlns="http://www.w3.org/2000/svg">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z">
-                </path>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                <path d="m9 12 2 2 4-4"/>
               </svg>
             </div>
           </div>
         </div>
 
-        <!-- Dashboard Quick Actions & Recent Inventory Search -->
-        <div class="control-panel">
-          <div class="search-filter-group">
-            <div class="search-input-wrapper">
-              <span class="search-icon">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z">
-                  </path>
-                </svg>
-              </span>
-              <input type="text" id="dashboard-search" placeholder="Search books, journals, and digital resources...">
-            </div>
-          </div>
-          <div style="display: flex; gap: 0.75rem;">
-            <button id="quick-issue-btn" class="btn btn-secondary">
-              Issue Book
-            </button>
-            <button id="quick-add-btn" class="btn btn-primary">
-              Add New Book
-            </button>
+        <div style="margin-top: 2rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--text-dark);">Recent Issued Books</h3>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+            <button onclick="switchSection('issued')" class="btn btn-secondary btn-sm" style="min-height: 32px; padding: 0.375rem 1rem;">View All History</button>
           </div>
         </div>
-
         <div class="table-responsive">
-          <table id="dashboard-recent-table">
+          <table id="dashboard-recent-table" class="ma-panel-table">
             <thead>
               <tr>
-                <th style="width: 15%">Book ID</th>
-                <th style="width: 35%">Title</th>
-                <th style="width: 25%">Author</th>
-                <th style="width: 15%">Category</th>
-                <th style="width: 10%">Status</th>
+                <th>Book Details</th>
+                <th>Issued On</th>
+                <th>Due / Returned Date</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="dashboard-recent-tbody">
@@ -357,14 +481,19 @@
             </select>
           </div>
 
-          <button id="add-book-btn" class="btn btn-primary">
-            <!-- Plus Icon -->
-            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18" height="18"
-              xmlns="http://www.w3.org/2000/svg" style="display:inline-block; vertical-align:middle; margin-right:4px;">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
-            </svg>
-            Add New Book
-          </button>
+          <div style="display: flex; gap: 0.75rem;">
+            <button id="books-issue-btn" class="btn btn-issue-book student-only-btn" onclick="openIssueSelectedBooksModal()" disabled>
+              Issue Books
+            </button>
+            <button id="add-book-btn" class="btn btn-primary host-only-btn">
+              <!-- Plus Icon -->
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18" height="18"
+                xmlns="http://www.w3.org/2000/svg" style="display:inline-block; vertical-align:middle; margin-right:4px;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+              </svg>
+              Add New Book
+            </button>
+          </div>
         </div>
 
         <div id="books-grid" class="books-grid">
@@ -373,6 +502,616 @@
       </section>
 
       <!-- ================= 4. FUTURE SCOPE VIEW ================= -->
+
+      <!-- ================= 3.5. E-BOOK VIEW ================= -->
+      <section id="section-ebook" class="section-container hidden">
+        <div class="welcome-banner">
+          <h2>Book Nest's E-book reader</h2>
+          <p>Browse and open interactive e-books with annotation, bookmarks, and page navigation.</p>
+        </div>
+
+        <div class="book-grid ebook-book-grid">
+          <div class="book-card" onclick="openInteractiveBook(0)">
+            <div class="book-cover-wrapper">
+              <img class="book-cover" src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400" alt="Sherlock Holmes Cover">
+            </div>
+            <div class="book-details">
+              <div class="book-title">The Adventures of Sherlock Holmes</div>
+              <div class="book-author">Arthur Conan Doyle</div>
+            </div>
+          </div>
+          <div class="book-card" onclick="openInteractiveBook(1)">
+            <div class="book-cover-wrapper">
+              <img class="book-cover" src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400" alt="Cosmic Horizons Cover">
+            </div>
+            <div class="book-details">
+              <div class="book-title">Cosmic Horizons: Quantum Frontiers</div>
+              <div class="book-author">A. J. Robert</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reader-overlay" id="readerOverlay">
+          <div class="reader-header">
+            <div class="reader-title-group">
+              <span class="reader-book-title" id="readerBookTitle">Document Reader</span>
+            </div>
+            <div class="header-right-controls">
+              <div class="toolbar">
+                <div class="tool-icon" id="tool-pencil" title="Pencil Annotation" onclick="setTool('pencil')">✏️ Pencil</div>
+                <div class="tool-icon" id="tool-highlighter" title="Highlight Text" onclick="setTool('highlighter')">🖍️ Highlight</div>
+                <div class="tool-icon" id="tool-eraser" title="Eraser" onclick="setTool('eraser')">🧽 Eraser</div>
+              </div>
+              <button class="close-btn" onclick="closeReader()">Exit Reader</button>
+            </div>
+          </div>
+
+          <div class="reader-workspace">
+            <button class="nav-arrow" id="prevBtn" onclick="changePage(-2)">❮</button>
+
+            <div class="book-spine" id="bookSpineContainer">
+              <div class="reader-page" id="leftPageArea">
+                <div class="bookmark-ribbon" id="bookmarkRibbonLeft" title="Toggle left page bookmark" onclick="toggleBookmark('left')"></div>
+                <div class="page-content" id="leftPageContent">Loading...</div>
+                <div class="page-number" id="leftPageNum">1</div>
+                <canvas class="drawing-canvas" id="leftCanvas"></canvas>
+              </div>
+
+              <div class="reader-page" id="rightPageArea">
+                <div class="bookmark-ribbon" id="bookmarkRibbonRight" title="Toggle right page bookmark" onclick="toggleBookmark('right')"></div>
+                <div class="page-content" id="rightPageContent">Loading...</div>
+                <div class="page-number" id="rightPageNum">2</div>
+                <canvas class="drawing-canvas" id="rightCanvas"></canvas>
+              </div>
+            </div>
+
+            <button class="nav-arrow" id="nextBtn" onclick="changePage(2)">❯</button>
+          </div>
+        </div>
+
+        <style>
+          #section-ebook {
+            padding-bottom: 1.5rem;
+          }
+          .ebook-book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+          }
+          .reader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+          }
+          .reader-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+          }
+          .reader-header {
+            background-color: #111827;
+            border-bottom: 1px solid #334155;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          }
+          .reader-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+          }
+          .reader-book-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #f8fafc;
+          }
+          .header-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+          }
+          .toolbar {
+            display: flex;
+            background: transparent;
+            padding: 0;
+            gap: 0.5rem;
+            border: none;
+          }
+          .tool-icon {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 0.4rem 0.65rem;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.04);
+          }
+          .tool-icon:hover {
+            color: #f8fafc;
+            background-color: rgba(255, 255, 255, 0.08);
+          }
+          .tool-icon.active-tool {
+            color: #38bdf8;
+            background-color: rgba(56, 189, 248, 0.12);
+          }
+          .close-btn {
+            background: #1f2937;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+          }
+          .close-btn:hover {
+            border-color: #38bdf8;
+          }
+          .reader-workspace {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            gap: 1.5rem;
+            overflow-x: auto;
+          }
+          .book-spine {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            justify-content: center;
+            gap: 1.5rem;
+            background: #f5f5ef;
+            width: min(95vw, 1200px);
+            min-width: 800px;
+            min-height: 540px;
+            border-radius: 18px;
+            box-shadow: 0 28px 60px rgba(15, 23, 42, 0.2);
+            overflow: visible;
+            position: relative;
+            border: 1px solid #d5d9e1;
+            padding: 1.25rem;
+          }
+          .book-spine::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 1.5rem;
+            transform: translateX(-50%);
+            width: 4px;
+            height: calc(100% - 3rem);
+            background: linear-gradient(180deg, #f8faf8 0%, #dfe3ea 40%, #f8faf8 100%);
+            box-shadow: 0 0 18px rgba(0,0,0,0.08);
+            pointer-events: none;
+            z-index: 10;
+          }
+          .book-spine .reader-page {
+            flex: 0 0 calc(50% - 1rem);
+            min-width: 360px;
+            max-width: 580px;
+            min-height: 520px;
+            height: auto;
+            transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
+          }
+          .reader-overlay .book-spine {
+            writing-mode: horizontal-tb !important;
+            text-orientation: mixed !important;
+            overflow: hidden;
+          }
+          .reader-overlay .book-spine .reader-page {
+            align-self: stretch;
+            display: flex;
+            flex-direction: column;
+          }
+          .reader-overlay .book-spine .page-content {
+            width: 100%;
+            flex: 1 1 auto;
+            overflow-y: auto;
+            white-space: normal;
+            overflow-wrap: break-word;
+            text-align: justify;
+          }
+          .reader-page {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            background: linear-gradient(180deg, #fbf8f2 0%, #fefcf7 100%);
+            padding: 2.25rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            user-select: none;
+            border-radius: 0 0 18px 18px;
+            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04), 0 18px 40px rgba(15, 23, 42, 0.1);
+            transition: transform 0.35s ease, opacity 0.35s ease;
+          }
+          .reader-page:first-child {
+            border-radius: 0 0 0 18px;
+          }
+          .book-spine.turn-left .reader-page {
+            animation: pageTurnLeft 0.35s ease forwards;
+          }
+          .book-spine.turn-right .reader-page {
+            animation: pageTurnRight 0.35s ease forwards;
+          }
+          .host-user-name-link {
+            background: none;
+            border: none;
+            color: #2563eb;
+            font: inherit;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+          }
+          .host-user-name-link:hover,
+          .host-user-name-link:focus {
+            color: #1d4ed8;
+            outline: none;
+          }
+          @keyframes pageTurnLeft {
+            0% { transform: translateX(0) scale(1); opacity: 1; }
+            100% { transform: translateX(-40px) scale(0.98); opacity: 0.75; }
+          }
+          @keyframes pageTurnRight {
+            0% { transform: translateX(0) scale(1); opacity: 1; }
+            100% { transform: translateX(40px) scale(0.98); opacity: 0.75; }
+          }
+          .bookmark-ribbon.active {
+            background: #ef4444;
+            height: 72px;
+            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);
+          }
+          .reader-page:last-child {
+            border-radius: 0 0 18px 0;
+          }
+          .bookmark-ribbon {
+            position: absolute;
+            top: 0;
+            right: 36px;
+            width: 20px;
+            height: 52px;
+            background: #cbd5e1;
+            cursor: pointer;
+            z-index: 30;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+          }
+          .bookmark-ribbon:hover {
+            height: 60px;
+          }
+          .bookmark-ribbon.active {
+            background: #ef4444;
+            height: 72px;
+            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);
+          }
+          .page-content {
+            font-family: Georgia, serif;
+            font-size: 1.05rem;
+            color: #0f172a;
+            line-height: 1.85;
+            text-align: justify;
+            z-index: 8;
+            pointer-events: none;
+          }
+          .page-number {
+            font-size: 0.78rem;
+            text-align: center;
+            color: #94a3b8;
+            margin-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 0.5rem;
+            z-index: 8;
+            pointer-events: none;
+          }
+          .drawing-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+          }
+          .book-spine.pencil-mode { cursor: crosshair; }
+          .book-spine.highlighter-mode { cursor: cell; }
+          .book-spine.eraser-mode { cursor: pointer; }
+          .nav-arrow {
+            background: #1f2937;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            font-size: 1.1rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.12);
+            flex-shrink: 0;
+          }
+          .nav-arrow:hover:not(:disabled) {
+            color: #f8fafc;
+            border-color: #38bdf8;
+            background-color: #334155;
+          }
+          .nav-arrow:disabled { opacity: 0.25; cursor: not-allowed; box-shadow: none; }
+          body.no-scroll { overflow: hidden !important; }
+          .book-card .book-cover img { height: 220px; object-fit: cover; }
+        </style>
+
+        <script>
+          const sunPath = "M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z";
+          const moonPath = "M12.3 2a10 10 0 0 0-1.9 20 10 10 0 0 0 9.6-7c-5.8 0-10.3-4.5-10.3-10.3 0-1 .1-1.9.3-2.7z";
+
+          const bookDatabase = [
+            {
+              title: "The Adventures of Sherlock Holmes",
+              isBookmarked: false,
+              bookmarkedPageIndices: [],
+              pages: [
+                "To Sherlock Holmes she is always THE woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex.",
+                "It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind.",
+                "He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position.",
+                "He never spoke of the softer passions, save with a gibe and a sneer. They were admirable things for the observer—excellent for drawing the veil from men’s motives."
+              ]
+            },
+            {
+              title: "Cosmic Horizons: Quantum Frontiers",
+              isBookmarked: false,
+              bookmarkedPageIndices: [],
+              pages: [
+                "Chapter 1: The Void. Space is vast. Far vaster than anyone could possibly fathom in a single lifetime. Looking into the stars is looking into history itself.",
+                "Light travels at roughly 186,000 miles per second. The stars you trace across the sky tonight might have collapsed into dust thousands of millennia ago.",
+                "Chapter 2: The Quantum Shift. Gravity warps space-time, shifting rules we consider solid. Near massive objects, time slows to a sluggish crawl.",
+                "Imagine a planet orbiting near the event horizon of a black hole. An hour spent exploring its shorelines could equal decades back on Earth."
+              ]
+            }
+          ];
+
+          let currentBookIndex = 0;
+          let currentLeftPageIndex = 0;
+          let currentTool = null;
+          let isDrawing = false;
+          let activeCtx = null;
+
+          const spineContainer = document.getElementById('bookSpineContainer');
+          const leftBookmarkRibbon = document.getElementById('bookmarkRibbonLeft');
+          const rightBookmarkRibbon = document.getElementById('bookmarkRibbonRight');
+          const leftCanvas = document.getElementById('leftCanvas');
+          const rightCanvas = document.getElementById('rightCanvas');
+          const ctxLeft = leftCanvas.getContext('2d');
+          const ctxRight = rightCanvas.getContext('2d');
+
+          function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            const themePath = document.querySelector('#themeIcon path');
+            themePath.setAttribute('d', isLight ? moonPath : sunPath);
+          }
+
+          function openInteractiveBook(bookIndex) {
+            currentBookIndex = bookIndex;
+            const activeBook = bookDatabase[bookIndex];
+            if (activeBook.bookmarkedPageIndices && activeBook.bookmarkedPageIndices.length > 0) {
+              const bookmarkedPage = activeBook.bookmarkedPageIndices[0];
+              currentLeftPageIndex = Math.max(0, Math.floor(bookmarkedPage / 2) * 2);
+            } else {
+              currentLeftPageIndex = 0;
+            }
+            document.getElementById('readerBookTitle').innerText = activeBook.title;
+            document.getElementById('readerOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            setTool(null);
+            setTimeout(initializeCanvases, 50);
+          }
+
+          function initializeCanvases() {
+            leftCanvas.width = leftCanvas.parentElement.clientWidth;
+            leftCanvas.height = leftCanvas.parentElement.clientHeight;
+            rightCanvas.width = rightCanvas.parentElement.clientWidth;
+            rightCanvas.height = rightCanvas.parentElement.clientHeight;
+            renderPages();
+          }
+
+          function renderPages() {
+            const activeBook = bookDatabase[currentBookIndex];
+            ctxLeft.clearRect(0, 0, leftCanvas.width, leftCanvas.height);
+            ctxRight.clearRect(0, 0, rightCanvas.width, rightCanvas.height);
+            document.getElementById('leftPageContent').innerText = activeBook.pages[currentLeftPageIndex] || "[End of Document]";
+            document.getElementById('rightPageContent').innerText = activeBook.pages[currentLeftPageIndex + 1] || "";
+            document.getElementById('leftPageNum').innerText = `Page ${currentLeftPageIndex + 1}`;
+            document.getElementById('rightPageNum').innerText = activeBook.pages[currentLeftPageIndex + 1] ? `Page ${currentLeftPageIndex + 2}` : "";
+            document.getElementById('prevBtn').disabled = (currentLeftPageIndex === 0);
+            document.getElementById('nextBtn').disabled = (currentLeftPageIndex + 2 >= activeBook.pages.length);
+            const leftIndex = currentLeftPageIndex;
+            const rightIndex = currentLeftPageIndex + 1;
+            if (activeBook.bookmarkedPageIndices.includes(leftIndex)) {
+              leftBookmarkRibbon.classList.add('active');
+            } else {
+              leftBookmarkRibbon.classList.remove('active');
+            }
+            if (activeBook.bookmarkedPageIndices.includes(rightIndex)) {
+              rightBookmarkRibbon.classList.add('active');
+            } else {
+              rightBookmarkRibbon.classList.remove('active');
+            }
+          }
+
+          function toggleBookmark(side) {
+            const activeBook = bookDatabase[currentBookIndex];
+            const pageIndex = side === 'right' ? currentLeftPageIndex + 1 : currentLeftPageIndex;
+            if (pageIndex >= activeBook.pages.length) return;
+            const existing = activeBook.bookmarkedPageIndices.indexOf(pageIndex);
+            if (existing !== -1) {
+              activeBook.bookmarkedPageIndices.splice(existing, 1);
+            } else {
+              activeBook.bookmarkedPageIndices.push(pageIndex);
+            }
+            activeBook.isBookmarked = activeBook.bookmarkedPageIndices.length > 0;
+            const badgeElement = document.getElementById(`badge-${currentBookIndex}`);
+            if (badgeElement) {
+              if (activeBook.bookmarkedPageIndices.length > 0) {
+                badgeElement.classList.add('visible');
+              } else {
+                badgeElement.classList.remove('visible');
+              }
+            }
+            renderPages();
+          }
+
+          function changePage(step) {
+            const activeBook = bookDatabase[currentBookIndex];
+            const nextIndex = currentLeftPageIndex + step;
+            if (nextIndex < 0 || nextIndex >= activeBook.pages.length) return;
+            animatePageTurn(step < 0 ? 'left' : 'right', () => {
+              currentLeftPageIndex = nextIndex;
+              renderPages();
+            });
+          }
+
+          function animatePageTurn(direction, onComplete) {
+            const turnClass = direction === 'left' ? 'turn-left' : 'turn-right';
+            spineContainer.classList.add(turnClass);
+            spineContainer.style.pointerEvents = 'none';
+            window.setTimeout(() => {
+              spineContainer.classList.remove(turnClass);
+              spineContainer.style.pointerEvents = '';
+              if (typeof onComplete === 'function') onComplete();
+            }, 350);
+          }
+
+          function setTool(toolName) {
+            if (currentTool === toolName && toolName !== null) {
+              currentTool = null;
+            } else {
+              currentTool = toolName;
+            }
+            document.querySelectorAll('.tool-icon').forEach(icon => icon.classList.remove('active-tool'));
+            if (currentTool) {
+              document.getElementById(`tool-${currentTool}`).classList.add('active-tool');
+              spineContainer.className = "book-spine " + currentTool + "-mode";
+            } else {
+              spineContainer.className = "book-spine";
+            }
+          }
+
+          function configureBrushSettings(ctx) {
+            if (currentTool === 'pencil') {
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.strokeStyle = '#2563eb';
+              ctx.lineWidth = 2;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+            } else if (currentTool === 'highlighter') {
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.strokeStyle = 'rgba(234, 179, 8, 0.35)';
+              ctx.lineWidth = 22;
+              ctx.lineCap = 'square';
+              ctx.lineJoin = 'miter';
+            } else if (currentTool === 'eraser') {
+              ctx.globalCompositeOperation = 'destination-out';
+              ctx.lineWidth = 28;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+            }
+          }
+
+          function handleGlobalStart(e) {
+            if (!currentTool || e.target.id === 'bookmarkRibbon' || e.target.id === 'bookmarkRibbonLeft' || e.target.id === 'bookmarkRibbonRight') return;
+            isDrawing = true;
+            const rect = spineContainer.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const relativeX = clientX - rect.left;
+            const relativeY = clientY - rect.top;
+            const midPoint = rect.width / 2;
+            if (relativeX < midPoint) {
+              activeCtx = ctxLeft;
+              activeCtx.beginPath();
+              activeCtx.moveTo(relativeX, relativeY);
+            } else {
+              activeCtx = ctxRight;
+              activeCtx.beginPath();
+              activeCtx.moveTo(relativeX - midPoint, relativeY);
+            }
+            configureBrushSettings(activeCtx);
+          }
+
+          function handleGlobalMove(e) {
+            if (!isDrawing || !activeCtx || !currentTool) return;
+            e.preventDefault();
+            const rect = spineContainer.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const relativeX = clientX - rect.left;
+            const relativeY = clientY - rect.top;
+            const midPoint = rect.width / 2;
+            if (relativeX < midPoint) {
+              if (activeCtx === ctxRight) {
+                activeCtx.closePath();
+                activeCtx = ctxLeft;
+                activeCtx.beginPath();
+                activeCtx.moveTo(relativeX, relativeY);
+                configureBrushSettings(activeCtx);
+              }
+              activeCtx.lineTo(relativeX, relativeY);
+            } else {
+              if (activeCtx === ctxLeft) {
+                activeCtx.closePath();
+                activeCtx = ctxRight;
+                activeCtx.beginPath();
+                activeCtx.moveTo(relativeX - midPoint, relativeY);
+                configureBrushSettings(activeCtx);
+              }
+              activeCtx.lineTo(relativeX - midPoint, relativeY);
+            }
+            activeCtx.stroke();
+          }
+
+          function handleGlobalStop() {
+            if (isDrawing && activeCtx) {
+              activeCtx.closePath();
+            }
+            isDrawing = false;
+            activeCtx = null;
+          }
+
+          spineContainer.addEventListener('mousedown', handleGlobalStart);
+          spineContainer.addEventListener('mousemove', handleGlobalMove);
+          window.addEventListener('mouseup', handleGlobalStop);
+          spineContainer.addEventListener('touchstart', handleGlobalStart);
+          spineContainer.addEventListener('touchmove', handleGlobalMove);
+          window.addEventListener('touchend', handleGlobalStop);
+
+          function closeReader() {
+            document.getElementById('readerOverlay').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            handleGlobalStop();
+          }
+        </script>
+      </section>
       <section id="section-future" class="section-container hidden">
         <div class="welcome-banner">
           <h2>Future Scope & Upcoming Features</h2>
@@ -407,7 +1146,7 @@
             <p>Set up a scheduled notification system to automatically send alerts 2 days before a book's due date expires.</p>
           </div>
 
-          <div class="future-card" onclick="toggleEbookPortal()" role="button" tabindex="0" onkeypress="if(event.key==='Enter') toggleEbookPortal();">
+          <div class="future-card" onclick="switchSection('ebook')" role="button" tabindex="0" onkeypress="if(event.key==='Enter') switchSection('ebook');">
             <div class="future-card-top">
               <span class="future-icon future-icon-purple">📘</span>
               <span class="future-tag researching">Researching</span>
@@ -480,7 +1219,7 @@
               cursor: pointer;
               display: grid;
               place-items: center;
-              z-index: 10001;
+              z-index: 10006;
               transition: background 0.2s ease;
             }
 
@@ -530,6 +1269,10 @@
               transform-style: preserve-3d;
               transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
               transform: translateZ(25px);
+            }
+
+            #ebook-portal .paper {
+              min-height: 100%;
             }
 
             #ebook-portal.zoomed .table {
@@ -659,9 +1402,47 @@
               transition: background-color 0.3s ease;
             }
 
-            #ebook-portal .paper p.highlighted {
+            #ebook-portal .paper p.highlighted,
+            #ebook-portal .highlighted-text {
               background-color: rgba(255, 235, 59, 0.55);
               box-shadow: 0 0 4px rgba(255, 235, 59, 0.4);
+            }
+
+            #ebook-portal .drawing-canvas {
+              position: absolute;
+              inset: 0;
+              width: 100%;
+              height: 100%;
+              z-index: 1000;
+              pointer-events: none;
+              touch-action: none;
+              background: transparent;
+            }
+
+            #ebook-portal.tool-pencil .drawing-canvas,
+            #ebook-portal.tool-pen .drawing-canvas,
+            #ebook-portal.tool-finepencil .drawing-canvas {
+              pointer-events: auto;
+            }
+
+            #ebook-portal.tool-pencil .drawing-canvas,
+            #ebook-portal.tool-pen .drawing-canvas,
+            #ebook-portal.tool-finepencil .drawing-canvas {
+              cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 22l1.5-5.5L17.5 2.5 22 7l-14 14L2 22z' fill='%23000'/%3E%3C/svg%3E") 12 12, crosshair;
+            }
+
+            #ebook-portal.tool-eraser .drawing-canvas {
+              cursor: url("image/eraser-icon-vector-website-design-260nw-2417385771.webp") 12 12, pointer;
+            }
+
+            /* show custom icon on the toolbar eraser button when active */
+            #ebook-portal .tool-btn[data-tool="eraser"].active {
+              background-image: url('image/eraser-icon-vector-website-design-260nw-2417385771.webp');
+              background-size: 20px 20px;
+              background-repeat: no-repeat;
+              background-position: center;
+              color: transparent;
+              font-size: 0; /* hide emoji/text while showing image */
             }
 
             #ebook-portal .nav-zone {
@@ -704,7 +1485,7 @@
               right: 20px;
               display: none;
               gap: 10px;
-              z-index: 9999;
+              z-index: 10005;
               background: rgba(28, 26, 23, 0.8);
               padding: 8px 12px;
               border-radius: 8px;
@@ -787,6 +1568,7 @@
             <button class="tool-btn" id="penTool" data-tool="pen" title="Pen">✒️</button>
             <button class="tool-btn" id="pencilTool2" data-tool="finepencil" title="Fine Pencil">📝</button>
           </div>
+          <canvas id="drawingCanvas" class="drawing-canvas"></canvas>
 
           <div class="scene">
             <div class="table">
@@ -955,16 +1737,93 @@
                 }
               });
 
-              portal.querySelectorAll('.paper p').forEach(function(paragraph) {
-                paragraph.addEventListener('click', function(e) {
-                  if (activeToolName === 'highlighter') {
-                    e.stopPropagation();
-                    paragraph.classList.add('highlighted');
-                  } else if (activeToolName === 'eraser') {
-                    e.stopPropagation();
-                    paragraph.classList.remove('highlighted');
+              function wrapRangeWithHighlight(range) {
+                const wrapper = document.createElement('span');
+                wrapper.className = 'highlighted-text';
+                const documentFragment = range.cloneContents();
+                wrapper.appendChild(documentFragment);
+                range.deleteContents();
+                range.insertNode(wrapper);
+                window.getSelection().removeAllRanges();
+              }
+
+              function createEditableNote(x, y, pageArea) {
+                const note = document.createElement('div');
+                note.className = 'editable-note';
+                note.contentEditable = 'true';
+                note.style.left = x + 'px';
+                note.style.top = y + 'px';
+                note.textContent = '';
+                pageArea.appendChild(note);
+                note.focus();
+
+                const removeEmptyNote = function() {
+                  if (!note.textContent.trim()) {
+                    note.remove();
                   }
+                  note.removeEventListener('blur', removeEmptyNote);
+                };
+                note.addEventListener('blur', removeEmptyNote);
+              }
+
+              function getPaperArea(target) {
+                return target.closest ? target.closest('.paper') : null;
+              }
+
+              function removeHighlightElement(element) {
+                const parent = element.parentNode;
+                while (element.firstChild) {
+                  parent.insertBefore(element.firstChild, element);
+                }
+                parent.removeChild(element);
+              }
+
+              function eraseSelection(range) {
+                const highlights = Array.from(range.commonAncestorContainer.querySelectorAll ? range.commonAncestorContainer.querySelectorAll('.highlighted-text') : []).filter(function(el) {
+                  return range.intersectsNode(el);
                 });
+                highlights.forEach(removeHighlightElement);
+                window.getSelection().removeAllRanges();
+              }
+
+              portal.addEventListener('mouseup', function() {
+                if (activeToolName !== 'highlighter' && activeToolName !== 'eraser') return;
+                const selection = window.getSelection();
+                if (!selection || selection.isCollapsed) return;
+                const range = selection.getRangeAt(0);
+                if (!portal.contains(range.commonAncestorContainer)) return;
+
+                if (activeToolName === 'highlighter') {
+                  try {
+                    wrapRangeWithHighlight(range);
+                  } catch (err) {
+                    // fallback: highlight the entire paragraph if selection wrap fails
+                    const paragraph = range.startContainer.closest ? range.startContainer.closest('p') : null;
+                    if (paragraph) paragraph.classList.add('highlighted');
+                  }
+                } else if (activeToolName === 'eraser') {
+                  eraseSelection(range);
+                }
+              });
+
+              portal.addEventListener('click', function(e) {
+                if (activeToolName !== 'eraser') return;
+                const targetHighlight = e.target.closest ? e.target.closest('.highlighted-text') : null;
+                if (targetHighlight) {
+                  e.stopPropagation();
+                  removeHighlightElement(targetHighlight);
+                }
+              });
+
+              // allow eraser to remove highlights while dragging
+              portal.addEventListener('pointermove', function(e) {
+                if (activeToolName !== 'eraser') return;
+                const el = document.elementFromPoint(e.clientX, e.clientY);
+                if (!el) return;
+                const targetHighlight = el.closest ? el.closest('.highlighted-text') : null;
+                if (targetHighlight) {
+                  removeHighlightElement(targetHighlight);
+                }
               });
 
               bookmarkBtn.addEventListener('click', function(e) {
@@ -978,6 +1837,19 @@
                 updateRibbonVisibility();
               });
 
+              const drawingCanvas = document.getElementById('drawingCanvas');
+              let drawingCtx = null;
+
+              function refreshDrawingContext() {
+                drawingCtx = drawingCanvas ? drawingCanvas.getContext('2d') : null;
+              }
+
+              if (drawingCanvas) {
+                drawingCanvas.style.pointerEvents = 'none';
+                drawingCanvas.style.cursor = 'default';
+                refreshDrawingContext();
+              }
+
               tools.forEach(function(tool) {
                 tool.addEventListener('click', function(e) {
                   e.stopPropagation();
@@ -986,14 +1858,163 @@
                   if (tool.classList.contains('active')) {
                     tool.classList.remove('active');
                     activeToolName = null;
+                    if (drawingCanvas) {
+                      drawingCanvas.style.pointerEvents = 'none';
+                      drawingCanvas.style.cursor = 'default';
+                    }
                   } else {
                     tools.forEach(function(t) { t.classList.remove('active'); });
                     tool.classList.add('active');
                     activeToolName = toolType;
                     portal.classList.add('tool-' + toolType);
+                    if (drawingCanvas) {
+                            if (['pencil','pen','finepencil','eraser'].includes(toolType)) {
+                              drawingCanvas.style.pointerEvents = 'auto';
+                              if (toolType === 'eraser') {
+                                drawingCanvas.style.cursor = 'pointer';
+                              } else {
+                                drawingCanvas.style.cursor = 'crosshair';
+                              }
+                            } else {
+                              drawingCanvas.style.pointerEvents = 'none';
+                              drawingCanvas.style.cursor = 'default';
+                            }
+                    }
                   }
                 });
               });
+
+              function getCanvasRect() {
+                if (!drawingCanvas) {
+                  return { width: window.innerWidth, height: window.innerHeight };
+                }
+                const rect = drawingCanvas.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) return rect;
+                const portalRect = portal.getBoundingClientRect();
+                if (portalRect.width > 0 && portalRect.height > 0) return portalRect;
+                return { width: window.innerWidth, height: window.innerHeight, top: 0, left: 0 };
+              }
+
+              function setupCanvas() {
+                if (!drawingCanvas) return;
+                drawingCanvas.style.position = 'absolute';
+                drawingCanvas.style.top = '0';
+                drawingCanvas.style.left = '0';
+                drawingCanvas.style.width = '100%';
+                drawingCanvas.style.height = '100%';
+                drawingCanvas.style.zIndex = '10050';
+                drawingCanvas.style.background = 'transparent';
+                drawingCanvas.style.pointerEvents = 'none';
+
+                const rect = getCanvasRect();
+                const ratio = window.devicePixelRatio || 1;
+                const width = rect.width || window.innerWidth;
+                const height = rect.height || window.innerHeight;
+
+                drawingCanvas.width = Math.floor(width * ratio);
+                drawingCanvas.height = Math.floor(height * ratio);
+                drawingCanvas.style.width = width + 'px';
+                drawingCanvas.style.height = height + 'px';
+
+                refreshDrawingContext();
+                if (drawingCtx) drawingCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+              }
+
+              function getToolSettings(toolName) {
+                switch (toolName) {
+                  case 'pen':
+                    return { color: '#0d0c0a', width: 3 };
+                  case 'finepencil':
+                    return { color: '#0d0c0a', width: 1.5 };
+                  case 'eraser':
+                    return { color: '#ffffff', width: 24 };
+                  default:
+                    return { color: '#0d0c0a', width: 2 };
+                }
+              }
+
+              let isDrawing = false;
+              let lastX = 0;
+              let lastY = 0;
+
+              function startDrawing(x, y) {
+                if (!drawingCanvas) return;
+                refreshDrawingContext();
+                if (!drawingCtx) return;
+                const settings = getToolSettings(activeToolName);
+                drawingCtx.lineCap = 'round';
+                drawingCtx.lineJoin = 'round';
+                if (activeToolName === 'eraser') {
+                  drawingCtx.globalCompositeOperation = 'destination-out';
+                  drawingCtx.lineWidth = settings.width;
+                } else {
+                  drawingCtx.globalCompositeOperation = 'source-over';
+                  drawingCtx.strokeStyle = settings.color;
+                  drawingCtx.lineWidth = settings.width;
+                }
+                drawingCtx.beginPath();
+                drawingCtx.moveTo(x, y);
+                lastX = x;
+                lastY = y;
+                isDrawing = true;
+              }
+
+              function drawLine(x, y) {
+                if (!drawingCanvas || !drawingCtx || !isDrawing) return;
+                drawingCtx.lineTo(x, y);
+                drawingCtx.stroke();
+                lastX = x;
+                lastY = y;
+              }
+
+              function stopDrawing() {
+                if (!drawingCtx) return;
+                isDrawing = false;
+                drawingCtx.closePath();
+                // Reset composite mode after erasing
+                try {
+                  drawingCtx.globalCompositeOperation = 'source-over';
+                } catch (err) {}
+              }
+
+              drawingCanvas.addEventListener('pointerdown', function(e) {
+                if (!drawingCanvas || !drawingCtx || !['pencil', 'pen', 'finepencil', 'eraser'].includes(activeToolName)) return;
+                const rect = drawingCanvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left);
+                const y = (e.clientY - rect.top);
+                startDrawing(x, y);
+                drawingCanvas.setPointerCapture(e.pointerId);
+                e.preventDefault();
+              });
+
+              drawingCanvas.addEventListener('pointermove', function(e) {
+                if (!drawingCanvas || !drawingCtx || !isDrawing) return;
+                e.preventDefault();
+                const rect = drawingCanvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left);
+                const y = (e.clientY - rect.top);
+                drawLine(x, y);
+              });
+
+              drawingCanvas.addEventListener('pointerup', function(e) {
+                if (!drawingCanvas || !drawingCtx) return;
+                stopDrawing();
+                drawingCanvas.releasePointerCapture(e.pointerId);
+                e.preventDefault();
+              });
+
+              drawingCanvas.addEventListener('pointercancel', function(e) {
+                if (!drawingCanvas || !drawingCtx) return;
+                stopDrawing();
+                drawingCanvas.releasePointerCapture(e.pointerId);
+              });
+
+              drawingCanvas.addEventListener('pointerleave', function() {
+                stopDrawing();
+              });
+
+              window.addEventListener('resize', setupCanvas);
+              setupCanvas();
 
               if (closeBtn) {
                 closeBtn.addEventListener('click', function() {
@@ -1041,102 +2062,199 @@
       <!-- ================= 5. MY ACCOUNT VIEW ================= -->
       <section id="section-issued" class="section-container hidden">
 
+        <div class="welcome-banner hidden" id="account-header">
+          <h2 id="account-section-title">Personal Dashboard</h2>
+          <p id="account-section-description">View your library account details and current activity.</p>
+        </div>
+
+        <div style="margin-bottom: 1.5rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+          <label for="issued-search" class="sr-only">Search issued transactions</label>
+          <input id="issued-search" type="search" placeholder="Search issued transactions..." style="flex:1; min-width:220px; padding:0.9rem 1rem; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.05); color:#fff;" />
+        </div>
+
+      <div id="student-account-view">
         <!-- 1. Profile Quick-View -->
         <div class="ma-profile-card">
           <div class="ma-profile-details">
-            <div class="ma-profile-avatar">AP</div>
+            <div class="ma-profile-avatar" id="student-profile-avatar">AP</div>
             <div class="ma-profile-text">
-              <h2>Abhishek Prasad</h2>
-              <p>Department: <b>Computer Science</b></p>
-              <p>Library UID: #LIB-8B-2026</p>
+              <h2 id="student-profile-name">Abhishek Prasad</h2>
+              <p>Department: <b id="student-profile-dept">Computer Science</b></p>
+              <p>Library UID: #<span id="student-profile-uid">LIB-8B-2026</span></p>
             </div>
           </div>
-          <div class="ma-account-badge">Verified Student Account</div>
+          <button class="btn btn-primary" onclick="document.getElementById('request-book-dialog').showModal()">Request for New Book</button>
         </div>
 
         <!-- 2. Actionable Insights Grid -->
         <div class="ma-stats-grid">
           <div class="ma-stat-box ma-stat-borrowed">
-            <h3>Currently Borrowed</h3>
-            <div class="ma-stat-value">2 <span>/ 5 book limit</span></div>
+            <h3>Currently Issued</h3>
+            <div class="ma-stat-value" id="student-stat-issued">2 <span>/ 5 book limit</span></div>
           </div>
           <div class="ma-stat-box ma-stat-overdue">
             <h3>Overdue Alerts</h3>
-            <div class="ma-stat-value ma-text-danger">1</div>
+            <div class="ma-stat-value ma-text-danger" id="student-stat-overdue">1</div>
           </div>
           <div class="ma-stat-box ma-stat-returned">
             <h3>Total Returned</h3>
-            <div class="ma-stat-value">18</div>
+            <div class="ma-stat-value" id="student-stat-returned">18</div>
           </div>
         </div>
 
-        <!-- 3. Active Management Panel -->
-        <h3 class="ma-section-header">📖 Books Currently with You</h3>
+        <!-- 3. Book History Panel -->
+        <h3 class="ma-section-header">Book History</h3>
         <div class="ma-panel">
           <table>
             <thead>
               <tr>
                 <th>Book Details</th>
                 <th>Issued On</th>
-                <th>Due Date</th>
+                <th>Due / Returned Date</th>
+                <th>Status</th>
                 <th>Action</th>
               </tr>
             </thead>
-            <tbody>
-              <tr class="ma-row-alert">
-                <td>
-                  <strong>Secondary School Mathematics for Class 8</strong>
-                  <span class="ma-title-subtext">Author: R.S. Aggarwal</span>
-                </td>
-                <td>14 May 2026</td>
-                <td><span class="ma-alert-tag">28 May 2026 (Overdue)</span></td>
-                <td><button class="ma-action-button ma-button-locked" disabled>Renewal Locked</button></td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>Tales from Shakespeare</strong>
-                  <span class="ma-title-subtext">Author: Charles and Mary Lamb</span>
-                </td>
-                <td>02 June 2026</td>
-                <td><strong>16 June 2026</strong></td>
-                <td><button class="ma-action-button">Request Renewal</button></td>
-              </tr>
+            <tbody id="student-history-tbody">
+              <!-- Dynamically populated from JS -->
             </tbody>
           </table>
         </div>
+      </div>
 
-        <!-- 4. Historical Tracking Panel -->
-        <h3 class="ma-section-header">⏱️ Recently Returned Books</h3>
-        <div class="ma-panel">
+      <div class="ma-panel" style="margin-top: 1.5rem;">
+        <h3 class="ma-section-header">Issued Transactions</h3>
+        <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th>Book Details</th>
-                <th>Returned On</th>
+                <th>Student Name</th>
+                <th>Book Title</th>
+                <th>Issued On</th>
+                <th>Return Date</th>
                 <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <strong>DAV Textbook: English Literature for Class VIII</strong>
-                  <span class="ma-title-subtext">Author: DAV Board Publication</span>
-                </td>
-                <td>25 May 2026</td>
-                <td><span class="ma-status-success">✓ Returned On Time</span></td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>The Discovery of India</strong>
-                  <span class="ma-title-subtext">Author: Jawaharlal Nehru</span>
-                </td>
-                <td>10 May 2026</td>
-                <td><span class="ma-status-success">✓ Returned On Time</span></td>
-              </tr>
+            <tbody id="issued-tbody">
+              <!-- Dynamically populated from JS -->
             </tbody>
           </table>
         </div>
+      </div>
 
+      <div id="host-account-view" class="hidden">
+
+          <div id="host-user-list-panel" class="ma-panel">
+          <h3 class="ma-section-header">Student Members</h3>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Library UID</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="host-users-tbody">
+                <!-- Dynamically populated from JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="host-history-panel">
+          <h3 class="ma-section-header">Library Issued Book History</h3>
+          <div class="ma-panel">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book Name</th>
+                    <th>Student Name</th>
+                    <th>Library UID</th>
+                    <th>Issue Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="host-history-tbody">
+                  <!-- Dynamically populated from JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="host-user-detail-view" class="ma-panel hidden" role="region" aria-labelledby="host-user-detail-name">
+          <div style="margin-bottom: 1.5rem;">
+            <button id="host-user-back-btn" class="btn btn-secondary" type="button" style="font-size: 1rem; padding: 0.75rem 1.5rem;">← Back to Users</button>
+          </div>
+          <div class="ma-profile-card">
+            <div class="ma-profile-details">
+              <div class="ma-profile-avatar" id="host-user-detail-initials">AB</div>
+              <div class="ma-profile-text">
+                <h2 id="host-user-detail-name">User Name</h2>
+                <p>Department: <b id="host-user-detail-department">Department</b></p>
+                <p>Email: <b id="host-user-detail-email">email@example.com</b></p>
+                <p>Library UID: <b id="host-user-detail-uid">#LIB-XXXX</b></p>
+              </div>
+            </div>
+            <div class="ma-account-badge" id="host-user-detail-status">Active Member</div>
+          </div>
+
+          <div class="ma-stats-grid" style="margin-top:1.5rem;">
+            <div class="ma-stat-box ma-stat-borrowed">
+              <h3>Borrowed Books</h3>
+              <div class="ma-stat-value" id="host-user-detail-borrowed">0</div>
+            </div>
+            <div class="ma-stat-box ma-stat-overdue">
+              <h3>Overdue Items</h3>
+              <div class="ma-stat-value ma-text-danger" id="host-user-detail-overdue">0</div>
+            </div>
+            <div class="ma-stat-box ma-stat-returned">
+              <h3>Membership</h3>
+              <div class="ma-stat-value" id="host-user-detail-membership">Active</div>
+            </div>
+          </div>
+
+          <div class="ma-panel" style="margin-top:1.5rem;">
+            <h3 class="ma-section-header">Recent Borrowed Books</h3>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book Title</th>
+                    <th>Book ID</th>
+                    <th>Issued On</th>
+                    <th>Return By</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="host-user-borrowed-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      </section>
+
+      <!-- ================= NOTIFICATIONS VIEW ================= -->
+      <section id="section-notifications" class="section-container hidden">
+        <div style="margin-bottom: 2rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <div>
+            <h2 class="text-3xl font-bold text-white" style="margin: 0;">Notifications</h2>
+          </div>
+          <button id="notif-clear-btn" class="btn btn-secondary btn-sm" type="button" style="min-height: 36px;">Clear Notifications</button>
+        </div>
+        <div class="card" style="padding: 2rem 0 !important; background: transparent !important; border: none !important; box-shadow: none !important; border-radius: var(--radius-lg);">
+          <ul id="notif-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Dynamic notifications list -->
+          </ul>
+        </div>
       </section>
 
     </main>
@@ -1208,11 +2326,13 @@
     </form>
   </dialog>
 
+
+
   <!-- Modal: Issue Book -->
   <dialog id="issue-dialog">
     <div class="dialog-header">
       <h2>Issue Book to Student</h2>
-      <button type="button" class="dialog-close" data-close-dialog="issue-dialog" aria-label="Close dialog">
+      <button type="button" class="dialog-close" onclick="document.getElementById('issue-dialog').close()" aria-label="Close dialog">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
@@ -1221,12 +2341,13 @@
 
     <div id="issue-dialog-error" class="error-message hidden" role="alert"></div>
 
-    <form id="issue-form">
+    <form id="issue-form" onsubmit="handleIssueFormSubmit(event)">
       <div class="form-group">
-        <label for="issue-book-select">Select Available Book</label>
-        <select id="issue-book-select" required>
+        <label id="issue-book-label" for="issue-book-select">Select Available Book</label>
+        <select id="issue-book-select">
           <!-- Dynamically populated only with Available books -->
         </select>
+        <input type="text" id="issue-book-display" class="hidden" readonly>
       </div>
 
       <div class="form-group">
@@ -1236,17 +2357,96 @@
 
       <div class="form-group">
         <label for="issue-date">Issue Date</label>
-        <input type="date" id="issue-date" required>
+        <input type="date" id="issue-date" oninput="handleIssueDateChange()" onchange="handleIssueDateChange()" required>
       </div>
 
       <div class="form-group">
         <label for="issue-return-date">Expected Return Date</label>
-        <input type="date" id="issue-return-date" required>
+        <input type="date" id="issue-return-date" readonly style="pointer-events: none; opacity: 0.85;" required>
       </div>
 
       <div class="dialog-footer">
-        <button type="button" class="btn btn-secondary" data-close-dialog="issue-dialog">Cancel</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('issue-dialog').close()">Cancel</button>
         <button type="submit" class="btn btn-primary">Issue Book</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Custom Reusable Alert Modal -->
+  <dialog id="custom-alert-dialog" style="padding: 32px; max-width: 400px; text-align: center; border-radius: 16px;">
+    <div style="font-size: 3.5rem; margin-bottom: 1rem;" id="custom-alert-icon">⚠️</div>
+    <h3 style="margin-bottom: 0.75rem; color: var(--text-dark); font-size: 1.35rem; font-weight: 700;" id="custom-alert-title">Attention</h3>
+    <p style="color: var(--text-medium); font-size: 0.95rem; margin-bottom: 1.75rem; line-height: 1.5;" id="custom-alert-message"></p>
+    <button class="btn btn-primary" onclick="document.getElementById('custom-alert-dialog').close()" style="width: 100%; min-height: 44px; font-weight: 600;">OK</button>
+  </dialog>
+
+  <!-- Request for New Book Dialog -->
+  <dialog id="request-book-dialog" style="padding: 32px; max-width: 500px; border-radius: 16px;">
+    <div class="dialog-header">
+      <h2>Request a New Book</h2>
+      <button class="dialog-close-btn" onclick="document.getElementById('request-book-dialog').close()" style="background:none; border:none; color:var(--text-medium); font-size:1.2rem; cursor:pointer;">✕</button>
+    </div>
+    <form id="request-book-form" onsubmit="handleRequestBookFormSubmit(event)">
+      <div class="form-group">
+        <label for="req-book-title">Book Title</label>
+        <input type="text" id="req-book-title" placeholder="Enter book title" required>
+      </div>
+      <div class="form-group">
+        <label for="req-book-author">Author Name</label>
+        <input type="text" id="req-book-author" placeholder="Enter author name" required>
+      </div>
+      <div class="form-group">
+        <label for="req-book-category">Category</label>
+        <input type="text" id="req-book-category" placeholder="e.g. Science, Fiction, History" required>
+      </div>
+      <div class="form-group">
+        <label for="req-book-comments">Additional Comments</label>
+        <textarea id="req-book-comments" placeholder="Any specific edition, publisher, or details..." rows="3"></textarea>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('request-book-dialog').close()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Send Request</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Confirm Delete Book -->
+  <dialog id="delete-confirm-dialog" style="padding: 32px; max-width: 450px; border-radius: 16px; text-align: center;">
+    <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+    <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-dark);">Confirm Deletion</h2>
+    <p id="delete-confirm-message" style="margin-bottom: 1.5rem; color: var(--text-medium); line-height: 1.5;">Are you sure want to delete this book from the library?</p>
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+      <button class="btn btn-secondary" onclick="document.getElementById('delete-confirm-dialog').close()">Cancel</button>
+      <button id="delete-confirm-btn" class="btn btn-danger">Delete</button>
+    </div>
+  </dialog>
+
+  <!-- Renewal Dialog -->
+  <dialog id="renew-dialog" style="padding: 32px; max-width: 450px; border-radius: 16px;">
+    <div class="dialog-header">
+      <h2>Extend Book Return Date</h2>
+      <button class="dialog-close-btn" onclick="document.getElementById('renew-dialog').close()" style="background:none; border:none; color:var(--text-medium); font-size:1.2rem; cursor:pointer;">✕</button>
+    </div>
+    <form id="renew-form" onsubmit="handleRenewFormSubmit(event)">
+      <input type="hidden" id="renew-book-id">
+      <div class="form-group">
+        <label>Book Name</label>
+        <input type="text" id="renew-book-name" readonly>
+      </div>
+      <div class="form-group">
+        <label>Current Due Date</label>
+        <input type="text" id="renew-current-due" readonly>
+      </div>
+      <div class="form-group">
+        <label for="renew-extend-date">Choose New Return Date</label>
+        <input type="date" id="renew-extend-date" required>
+        <small style="display:block; margin-top:0.4rem; color:var(--text-medium); opacity:0.8; font-size:0.75rem;">
+          You can select any date up to 2 weeks from the current due date.
+        </small>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('renew-dialog').close()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Extend Return Date</button>
       </div>
     </form>
   </dialog>
@@ -1267,8 +2467,8 @@
             </li>
           </ul>
         </nav>
-        <div class="mt-auto text-xl cursor-pointer hover:text-red-400 transition" onclick="deleteSelectedChapter()">
-          <span>🗑️</span>
+        <div class="delete-chapter text-xl hover:text-red-400 transition" onclick="deleteSelectedChapter()">
+          <span>🗑️ Delete Chapter</span>
         </div>
       </aside>
       <main class="narrator-main">
@@ -1335,8 +2535,15 @@
         if (body) body.innerHTML = "<p>Select or create a new chapter.</p>";
       }
     }
+
+    // Initialize slideshow on page load
+    window.addEventListener('DOMContentLoaded', function() {
+      if (typeof checkAuth === 'function') {
+        setTimeout(checkAuth, 100);
+      }
+    });
   </script>
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 
 </html>
